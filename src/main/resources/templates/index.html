@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Guess Game</title>
+
+    <!-- CSS -->
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #e6f0ff;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            background-color: #007BFF;
+            color: white;
+            width: 400px;
+            padding: 30px;
+            text-align: center;
+            border-radius: 10px;
+            box-shadow: 0 0 15px #333;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            background-color: white;
+            color: #007BFF;
+            font-weight: bold;
+        }
+
+        input {
+            padding: 8px;
+            font-size: 16px;
+            width: 200px;
+            text-align: center;
+        }
+
+        #page2 {
+            display: none;
+        }
+
+        p {
+            font-size: 16px;
+        }
+    </style>
+
+    <!-- JavaScript -->
+    <script>
+        let randomNumber;
+        let attempts = 0;
+        const maxAttempts = 3;
+
+        function speak(text) {
+            window.speechSynthesis.cancel();
+            let msg = new SpeechSynthesisUtterance(text);
+            msg.lang = "en-IN";
+            window.speechSynthesis.speak(msg);
+        }
+
+        function startGame() {
+            document.getElementById("page1").style.display = "none";
+            document.getElementById("page2").style.display = "block";
+
+            randomNumber = Math.floor(Math.random() * 10) + 1; // 1–10
+            attempts = 0;
+
+            speak("Enter a number between one and ten");
+        }
+
+        function checkNumber() {
+            let userNum = document.getElementById("guess").value;
+            let result = document.getElementById("result");
+
+            if (userNum === "") {
+                speak("Please enter a number");
+                return;
+            }
+
+            attempts++;
+
+            if (parseInt(userNum) === randomNumber) {
+                result.innerHTML = "🎉 You Win";
+                speak("You win");
+                disableGame();
+
+                setTimeout(goBackToStart, 3000);
+            } 
+            else if (attempts === maxAttempts) {
+                result.innerHTML = "you loos better to next Game";
+                speak("You lose. Better to next game");
+                disableGame();
+
+                setTimeout(goBackToStart, 3000);
+            } 
+            else {
+                result.innerHTML = "Wrong answer. Try again";
+                speak("Wrong answer");
+            }
+
+            document.getElementById("attempt").innerHTML =
+                "Attempt: " + attempts + " / 3";
+        }
+
+        function disableGame() {
+            document.getElementById("guess").disabled = true;
+            document.getElementById("submit").disabled = true;
+        }
+
+        function goBackToStart() {
+            document.getElementById("page2").style.display = "none";
+            document.getElementById("page1").style.display = "block";
+
+            document.getElementById("guess").value = "";
+            document.getElementById("guess").disabled = false;
+            document.getElementById("submit").disabled = false;
+            document.getElementById("result").innerHTML = "";
+            document.getElementById("attempt").innerHTML = "Attempt: 0 / 3";
+
+            speak("Are you ready for the game?");
+        }
+
+        window.onload = function () {
+        	speak("Are you ready for the game?");
+        }
+    </script>
+</head>
+
+<body>
+
+<!-- PAGE 1 -->
+<div id="page1" class="container">
+    <h2>Are you ready for the game?</h2>
+    <button onclick="startGame()">GO</button>
+</div>
+
+<!-- PAGE 2 -->
+<div id="page2" class="container">
+    <h2>Guess the number (1 - 10)</h2>
+    <input type="number" id="guess" placeholder="Enter number">
+    <br><br>
+    <button id="submit" onclick="checkNumber()">Submit</button>
+
+    <p id="result"></p>
+    <p id="attempt">Attempt: 0 / 3</p>
+</div>
+
+</body>
+</html>
